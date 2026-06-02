@@ -7,7 +7,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "echo 'No linter configured yet' && exit 0",
+    "deploy:staging": "git push origin staging",
+    "deploy:prod": "git checkout main && git merge staging && git push origin main"
   },
   "keywords": [
     "razorpay",
