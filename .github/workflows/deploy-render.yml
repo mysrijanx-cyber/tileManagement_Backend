@@ -1,61 +1,35 @@
-name: Deploy to Render
+name: Deploy to Production
 
 on:
   push:
     branches:
-      - main      # Production deployment
-      - staging   # Staging deployment
+      - main  # Sirf main branch
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run tests
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
         run: npm test
 
-      - name: Determine environment
-        id: env
+      - name: 🚀 Deploy to Production
         run: |
-          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
-            echo "environment=production" >> $GITHUB_OUTPUT
-            echo "deploy_hook=${{ secrets.RENDER_DEPLOY_HOOK_PROD }}" >> $GITHUB_OUTPUT
-            echo "service_url=https://backend-production.onrender.com" >> $GITHUB_OUTPUT
-          else
-            echo "environment=staging" >> $GITHUB_OUTPUT
-            echo "deploy_hook=${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}" >> $GITHUB_OUTPUT
-            echo "service_url=https://backend-staging.onrender.com" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Trigger Render deployment
-        if: steps.env.outputs.deploy_hook != ''
-        run: |
-          echo "🚀 Deploying to ${{ steps.env.outputs.environment }}..."
-          curl -X POST "${{ steps.env.outputs.deploy_hook }}"
-
-      - name: Wait for deployment
-        run: |
-          echo "⏳ Waiting for deployment to complete..."
-          sleep 30
-
-      - name: Health check
-        run: |
-          echo "🏥 Checking health of ${{ steps.env.outputs.service_url }}"
-          curl -f ${{ steps.env.outputs.service_url }}/health || echo "⚠️ Health check failed"
-
-      - name: Deployment summary
-        run: |
-          echo "✅ Deployment to ${{ steps.env.outputs.environment }} completed!"
-          echo "🌐 Service URL: ${{ steps.env.outputs.service_url }}"
+          echo "🚀 Deploying to PRODUCTION..."
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_PROD }}"
