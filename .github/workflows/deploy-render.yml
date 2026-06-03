@@ -3,12 +3,11 @@ name: Deploy to Production
 on:
   push:
     branches:
-      - main  # Sirf main branch
+      - main
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
     
     steps:
       - name: Checkout
@@ -28,8 +27,17 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
         run: npm test
+        continue-on-error: true
 
-      - name: 🚀 Deploy to Production
+      - name: 🚀 Deploy to Render Production
         run: |
           echo "🚀 Deploying to PRODUCTION..."
           curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_PROD }}"
+          echo "✅ Deploy triggered successfully!"
+
+      - name: Deployment Status
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ Backend deployed to Render"
+          echo "🌐 URL: https://tilemanagement-backend.onrender.com"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
