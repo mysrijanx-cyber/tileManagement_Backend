@@ -283,7 +283,9 @@ class PaymentController {
       // ═══════════════════════════════════════════════════════════
       
       await firebaseService.updatePaymentStatus(paymentId, {
-        payment_status: 'success',
+        // payment_status: 'success',
+        payment_status: 'completed',  // 👈 'success' ko hata kar 'completed' karo
+        verified: true,
         razorpay_payment_id,
         razorpay_signature,
         payment_method: razorpayPayment.method,

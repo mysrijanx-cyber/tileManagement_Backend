@@ -124,7 +124,9 @@ class WebhookController {
       
       if (currentStatus !== 'success') {
         await firebaseService.updatePaymentStatus(paymentId, {
-          payment_status: 'success',
+          // payment_status: 'success',
+          payment_status: 'completed',  // 👈 'success' ko hata kar 'completed' karo
+        verified: true,
           razorpay_payment_id: payment.id,
           payment_method: payment.method,
           payment_captured: true,
