@@ -53,7 +53,7 @@ jobs:
 
       - name: Check for secrets
         run: |
-          if grep -r "firebase-service-account" . --exclude-dir=node_modules; then
+          if grep -r "firebase-service-account" . --exclude-dir=node_modules --exclude=".gitignore" --exclude-dir=".github"; then
             echo "❌ Secret file found!"
             exit 1
           else
