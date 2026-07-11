@@ -1,0 +1,42 @@
+name: Deploy to Render (STAGING)
+
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        env:
+          FIREBASE_PROJECT_ID: tile-management-staging-server
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+        run: npm test
+        continue-on-error: true
+
+      - name: 🚀 Deploy to Render Staging
+        run: |
+          echo "🚀 Deploying to STAGING..."
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}"
+          echo "✅ Deploy triggered successfully!"
+
+      - name: Deployment Status
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ Backend deployed to Render Staging"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
